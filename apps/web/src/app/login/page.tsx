@@ -46,7 +46,10 @@ export default function LoginPage() {
         body: JSON.stringify({ username, password }),
       });
       if (!response.ok) {
-        setError("Incorrect username or password");
+        // Only 401/403 mean wrong credentials; anything else is the server (down, starting up, misconfigured).
+        if (response.status === 401 || response.status === 403) setError("Incorrect username or password");
+        else if (response.status === 429) setError("Too many attempts. Please wait a minute and try again.");
+        else setError(`The server is not available right now (error ${response.status}). Please try again in a minute.`);
         return;
       }
       const meResponse = await apiFetch("/api/v1/auth/me");
